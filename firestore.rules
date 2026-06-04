@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+       return id is string && id.size() <= 128;
+    }
+
+    // Match rules for the individual school manager collections
+    match /classes/{classId} {
+      allow read, write: if isSignedIn() && isValidId(classId);
+    }
+
+    match /students/{studentId} {
+      allow read, write: if isSignedIn() && isValidId(studentId);
+    }
+
+    match /teachers/{teacherId} {
+      allow read, write: if isSignedIn() && isValidId(teacherId);
+    }
+
+    match /grades/{gradeId} {
+      allow read, write: if isSignedIn() && isValidId(gradeId);
+    }
+
+    match /homework/{homeworkId} {
+      allow read, write: if isSignedIn() && isValidId(homeworkId);
+    }
+
+    match /attendance/{attendanceId} {
+      allow read, write: if isSignedIn() && isValidId(attendanceId);
+    }
+
+    match /announcements/{announcementId} {
+      allow read, write: if isSignedIn() && isValidId(announcementId);
+    }
+
+    match /schedules/{scheduleId} {
+      allow read, write: if isSignedIn() && isValidId(scheduleId);
+    }
+  }
+}

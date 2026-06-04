@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Information related to students enrolled in the school",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "parentContact": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "avatarUrl": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "classId", "className"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Faculty profiles and metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "classes": { "type": "array" },
+        "avatarUrl": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "subject", "classes"]
+    },
+    "Class": {
+      "title": "ClassInfo",
+      "description": "Classroom metadata and group identification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "room": { "type": "string" },
+        "studentCount": { "type": "number" }
+      },
+      "required": ["id", "name", "room", "studentCount"]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "Student grading book documents",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "subject": { "type": "string" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "weight": { "type": "number" },
+        "date": { "type": "string" },
+        "comments": { "type": "string" },
+        "term": { "type": "string" }
+      },
+      "required": ["id", "studentId", "studentName", "subject", "score", "maxScore", "weight", "date", "term"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Homework items in student diaries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "subject": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["id", "className", "subject", "title", "dueDate"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily roll call attendances for pupils",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "className": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" },
+        "reason": { "type": "string" }
+      },
+      "required": ["id", "studentId", "studentName", "className", "date", "status"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "School notifications and news",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "author": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "title", "content", "date", "author", "category"]
+    },
+    "ScheduleItem": {
+      "title": "ScheduleItem",
+      "description": "Schedule entries for weekly courses",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "day": { "type": "string" },
+        "time": { "type": "string" },
+        "subject": { "type": "string" },
+        "className": { "type": "string" },
+        "room": { "type": "string" }
+      },
+      "required": ["id", "day", "time", "subject", "className", "room"]
+    }
+  },
+  "firestore": {
+    "classes/{classId}": {
+      "schema": "Class",
+      "description": "Holds the standard metadata of school classes"
+    },
+    "students/{studentId}": {
+      "schema": "Student",
+      "description": "Identities and assignments of pupils"
+    },
+    "teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Professors registry"
+    },
+    "grades/{gradeId}": {
+      "schema": "Grade",
+      "description": "Records of evaluations"
+    },
+    "homework/{homeworkId}": {
+      "schema": "Homework",
+      "description": "Home assignments and tasks"
+    },
+    "attendance/{attendanceId}": {
+      "schema": "AttendanceRecord",
+      "description": "Absences and lateness records"
+    },
+    "announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Public general bulletins and announcements"
+    },
+    "schedules/{scheduleId}": {
+      "schema": "ScheduleItem",
+      "description": "Weekly course schedules"
+    }
+  }
+}
