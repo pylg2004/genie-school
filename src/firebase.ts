@@ -1,124 +1,61 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
-import { getFirestore, doc, getDocFromServer, collection, setDoc, deleteDoc, getDocs, onSnapshot } from "firebase/firestore";
+import {
+  getFirestore,
+  doc,
+  getDocFromServer,
+  setDoc,
+  collection
+} from "firebase/firestore";
 
-// Your web app's Firebase configuration
+// 1. Configuration sécurisée via les variables d'environnement (Netlify)
 const firebaseConfig = {
-  apiKey: "AIzaSyDVhf05Gs9eYBrR8oz4-rzee68n1eJ_TGA",
-  authDomain: "educative-platforme.firebaseapp.com",
-  projectId: "educative-platforme",
-  storageBucket: "educative-platforme.firebasestorage.app",
-  messagingSenderId: "700276771207",
-  appId: "1:700276771207:web:607f75e638449e3291eb22"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
-// Initialize Firebase
+// 2. Initialisation
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
-// Sign in anonymously to ensure our Firestore rules (which usually protect read/write with isSignedIn) can pass
+// 3. Authentification Anonyme (pour les règles Firestore)
 export async function authenticateUser() {
   try {
     await signInAnonymously(auth);
-    console.log("Logged in anonymously to Firebase.");
+    console.log("Authentification anonyme réussie.");
   } catch (error) {
-    console.error("Firebase Anonymous Auth failed", error);
+    console.error("Échec authentification Firebase:", error);
     throw error;
   }
 }
 
-// Seed helper for initial run
-
+// 4. Fonction de Seed (pour initialiser tes données scolaires)
 export async function seedDatabase(state: any) {
   try {
-    for (const c of state.classes) {
-      await setDoc(doc(db, "classes", c.id), c);
+    const collections = ['classes', 'students', 'teachers', 'grades', 'homework', 'announcements', 'attendance', 'schedules'];
+    for (const colName of collections) {
+      if (state[colName]) {
+        for (const item of state[colName]) {
+          await setDoc(doc(db, colName, item.id), item);
+        }
+      }
     }
-    for (const s of state.students) {
-      await setDoc(doc(db, "students", s.id), s);
-    }
-    for (const t of state.teachers) {
-      await setDoc(doc(db, "teachers", t.id), t);
-    }
-    for (const g of state.grades) {
-      await setDoc(doc(db, "grades", g.id), g);
-    }
-    for (const h of state.homework) {
-      await setDoc(doc(db, "homework", h.id), h);
-    }
-    for (const a of state.announcements) {
-      await setDoc(doc(db, "announcements", a.id), a);
-    }
-    for (const att of state.attendance) {
-      await setDoc(doc(db, "attendance", att.id), att);
-    }
-    for (const sch of state.schedules) {
-      await setDoc(doc(db, "schedules", sch.id), sch);
-    }
-    console.log("Database seeded successfully with initial data.");
+    console.log("Base de données initialisée avec succès.");
   } catch (err) {
-    console.error("Error seeding database:", err);
+    console.error("Erreur lors du seeding:", err);
   }
 }
 
-// Validation function required by the System Guide
+// 5. Validation de connexion
 export async function testConnection() {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn("Please check your Firebase configuration or internet connection. Client is offline.");
-    } else {
-      console.log("Firestore connection check completed.", error);
-    }
+    console.warn("Connexion impossible. Vérifiez les variables d'environnement.", error);
   }
-}
-
-// Error handlers as specified in the SKILL.md
-export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData?.map(provider => ({
-        providerId: provider.providerId,
-        email: provider.email,
-      })) || []
-    },
-    operationType,
-    path
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
 }
